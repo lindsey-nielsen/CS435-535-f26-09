@@ -119,21 +119,20 @@ The sample includes male and female lions, wet and dry seasons, and daytime and 
 
 ### How to run the tests
 
-From the project root on the cluster, upload the sample to your HDFS `data` folder once:
+From the project root on the cluster, upload the [small test dataset](data/lion_collar_small.csv) to your HDFS `data` folder once:
 
 ```bash
 hdfs dfs -mkdir -p "/user/$USER/data"
 hdfs dfs -put data/lion_collar_small.csv "/user/$USER/data/"
 ```
 
-In the notebook’s dataset-loading cell, choose the dataset by setting `filename`:
+In the notebook’s dataset-loading cell, set:
 
-| Dataset | `filename` |
-| --- | --- |
-| Small test dataset | `"lion_collar_small.csv"` |
-| Full dataset | `"Lion_collar_data_processed.csv"` |
+```python
+use_full_dataset = False
+```
 
-The notebook automatically builds the HDFS path using your cluster username. After changing `filename`, rerun the loading cell and all six queries.
+Rerun the loading cell and all six queries to reproduce the small-dataset results. To reproduce the full-dataset findings, set `use_full_dataset = True` and rerun the same cells.
 
 ### Q1. Do lions choose locations closer to human settlements at night, and does this change between wet and dry seasons?
 
