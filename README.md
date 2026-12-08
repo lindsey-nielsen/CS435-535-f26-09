@@ -1,6 +1,6 @@
 # African Lion Habitat and Movement Analysis
 
-CS 435/535 — Large-Scale Data Analysis 
+CS 535 — Large-Scale Data Analysis 
 
 Lindsey Nielsen & Juliet Bremang
 
