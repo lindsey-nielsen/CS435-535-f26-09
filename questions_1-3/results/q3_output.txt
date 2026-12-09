@@ -1,0 +1,11 @@
+/home/amit/spark-install/spark/python/lib/pyspark.zip/pyspark/testing/utils.py:127: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+Steps total: 138268 Steps used: 121986
+iteration 0 log-likelihood -477102.0336167715
+iteration 1 log-likelihood -477009.4891328923
+iteration 2 log-likelihood -477009.4752035562
+Converged: True
+
+Distance to water effect (per km)
+wet season                   -0.1021  95% CI [-0.1677, -0.0365]
+dry season                   -0.0920  95% CI [-0.2149,  0.0309]
+dry minus wet                 0.0101  95% CI [-0.0843,  0.1045]

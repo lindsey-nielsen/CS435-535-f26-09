@@ -1,0 +1,18 @@
+/home/amit/spark-install/spark/python/lib/pyspark.zip/pyspark/testing/utils.py:127: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+Steps total: 138268 Steps used: 121986
+iteration 0 log-likelihood -477102.0336167715
+iteration 1 log-likelihood -477073.27743529377
+iteration 2 log-likelihood -477073.27674022707
+Converged: True
+
+Coefficients (per km)
+dist                          0.0133  95% CI [-0.0709,  0.0975]
+dist x night                 -0.0195  95% CI [-0.0775,  0.0385]
+dist x dry                    0.1046  95% CI [ 0.0052,  0.2041]
+dist x night x dry           -0.0560  95% CI [-0.1580,  0.0460]
+
+Distance effect by condition
+wet, day                      0.0133  95% CI [-0.0709,  0.0975]
+wet, night                   -0.0062  95% CI [-0.0472,  0.0348]
+dry, day                      0.1179  95% CI [ 0.0511,  0.1848]
+dry, night                    0.0424  95% CI [-0.0512,  0.1360]
