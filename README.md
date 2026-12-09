@@ -227,10 +227,19 @@ The expected difference from these averages is **11.7500 − 7.6068 = +4.1432**,
 ## Full-Dataset Findings
 
 ### Q1. Do lions choose locations closer to human settlements at night, and does this change between wet and dry seasons?
+Each used location was compared with its alternatives, by time of day and season
+Dry-season days: lions chose locations farther from settlements (odds ratio 1.13 per km)
+Remarks: no clear approach to settlements at night in either season
 
 ### Q2. When lions move near settlements, do they choose locations with more forest or shrub cover?
+Lions chose more forest or shrub cover at every distance tested (odds ratio 1.10–1.13)
+The preference was slightly stronger closer to settlements
+Remarks: cover is favored everywhere, a bit more near settlements
 
 ### Q3. Do lions choose locations closer to water sources during the dry season?
+Wet season: lions chose locations closer to water (odds ratio 0.90 per km)
+Dry season: similar estimate (0.91) but uncertain
+Remark: no clear evidence of stronger selection for water in the dry season
 
 ### Q4. Do male and female lions differ in their use of rugged terrain?
 
