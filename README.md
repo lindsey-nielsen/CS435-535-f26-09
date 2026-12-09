@@ -10,6 +10,8 @@ Fall 2026
 
 This project uses PySpark to explore how African lions select habitat in relation to human settlements, vegetation, water, terrain, season, and sex.
 
+[View Presentation](https://docs.google.com/presentation/d/e/2PACX-1vS_vYQ8zViHQ1X4IGOiQM--iS0vHz3cXNnELKyamgcAdb5wToEUvk8xXhE3deZCu3A0M5egn35x8_Hn/pub?start=false&loop=false&delayms=30000)
+
 ## Dataset
 
 - **Source:** [Coexistence from a lion’s perspective](https://zenodo.org/records/10719203)
