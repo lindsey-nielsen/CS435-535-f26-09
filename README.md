@@ -107,6 +107,10 @@ The processed CSV provides day/night and seasonal indicators. Exact timestamps a
 | Broadcast join | In Question 5, we used `F.broadcast(cover_types)` for the three-row lookup containing open land, forest, and shrubland. | Each worker could compare its local movement records with all three cover types without redistributing the larger movement table for this join. Each endpoint still generated three comparisons, including cover types absent from that step. |
 | Matching through aggregation | In Question 6, we grouped endpoints by lion, movement step, and 100-meter distance band. Within each group, we calculated the observed density and the average density of the simulated alternatives. | Spark produced one summary per matched step without joining the endpoint table to itself or creating a separate observed–alternative pair for every comparison. |
 | Aggregation in stages | In Question 4, Spark calculated one mean per lion before grouping by sex. In Question 6, it reduced 130,312 matched steps to 22 per-lion summaries before calculating the final averages. | The final aggregation operated on a much smaller table. This also gave each lion equal weight regardless of how many movements its collar recorded. |
+| RDD persistence | In Questions 1–3, we used `.persist(StorageLevel.MEMORY_AND_DISK)` to cache grouped movement steps. | Spark reused the prepared movement data across model iterations rather than repeating the grouping and transformation operations. Data that could not fit in memory could be stored on disk. |
+| Partition control | In Questions 1–3, we used `.groupByKey(64)` to distribute movement groups across 64 partitions. | Explicitly controlled how grouped movement data was distributed across Spark tasks, allowing multiple movement groups to be processed in parallel. |
+| Tree-based aggregation | In Questions 1–3, we used `.treeReduce()` to combine log-likelihood values, gradients, and information matrices across movement steps. | Combined intermediate results in stages rather than collecting every individual result on the driver, reducing the driver's aggregation workload. |
+| Distributed aggregation before collection | In Questions 1–3, we used `.reduceByKey(np.add)` to combine model scores by lion before calling `.collect()`. | Only aggregated scores for each lion were transferred to the driver instead of individual scores for every movement step. This reduced network transfers and driver memory usage. |
 
 ## Small-Dataset Testing
 The test dataset is included in the repository at [`data/lion_collar_small.csv`](data/lion_collar_small.csv).
@@ -134,11 +138,62 @@ use_full_dataset = False
 
 Rerun the loading cell and all six queries to reproduce the small-dataset results. To reproduce the full-dataset findings, set `use_full_dataset = True` and rerun the same cells.
 
+The purpose of the small dataset is to verify that all six analyses execute correctly and that their reported calculations are consistent. Questions 1–3 use conditional logistic regression, while Questions 4–6 use grouped comparisons and aggregations. Because the test dataset contains only eight movement steps from five lions, the regression estimates and confidence intervals may be unstable. Ecological conclusions are therefore based on the full dataset rather than the test sample.
+
 ### Q1. Do lions choose locations closer to human settlements at night, and does this change between wet and dry seasons?
+
+The eight movement steps include two wet-season daytime movements, one wet-season nighttime movement, four dry-season daytime movements, and one dry-season nighttime movement. We used conditional logistic regression to compare observed endpoints with their available alternatives.
+
+| Condition | Distance effect (per km) | 95% Confidence interval |
+| --- | ---: | ---: |
+| Wet, day | -1.4654 | [-4.2772, 1.3463] |
+| Wet, night | -986.3535 | [-1092.6190, -880.0881] |
+| Dry, day | -7.2448 | [-12.9359, -1.5538] |
+| Dry, night | -70.0919 | [-75.4873, -64.6964] |
+
+A negative coefficient indicates selection for locations closer to human settlements. We checked the calculated distance effects by combining the corresponding model coefficients. For example:
+
+- Wet, night: -1.4654 - 984.8881 = -986.3535
+- Dry, day: -1.4654 - 5.7794 = -7.2448
+- Dry, night: -1.4654 - 984.8881 - 5.7794 + 922.0411 = -70.0918
+
+These calculations match Spark's reported effects, allowing for rounding. However, the extremely large nighttime coefficients indicate potential model instability due to the limited number of nighttime movements. These results are useful for checking the implementation but should not be used to draw conclusions about lion behavior.
 
 ### Q2. When lions move near settlements, do they choose locations with more forest or shrub cover?
 
+We used conditional logistic regression to examine how selection for forest and shrub cover changes with distance from human settlements. The model measures the effect of a 10-percentage-point increase in forest and shrub cover.
+
+| Distance from settlement | Cover effect | 95% Confidence interval |
+| --- | ---: | ---: |
+| 0.5 km | 1.4577 | [0.8854, 2.0300] |
+| 1 km | 2.1635 | [1.0837, 3.2432] |
+| 2 km | 3.5749 | [1.4713, 5.6786] |
+| 5 km | 7.8093 | [2.6261, 12.9925] |
+
+We checked the cover effect at each distance using the estimated cover coefficient (0.7520) and the interaction coefficient between distance and cover (1.4115).
+
+- 0.5 km: 0.7520 + (0.5 × 1.4115) ≈ 1.4577
+- 1 km: 0.7520 + (1 × 1.4115) = 2.1635
+- 2 km: 0.7520 + (2 × 1.4115) ≈ 3.5749
+- 5 km: 0.7520 + (5 × 1.4115) ≈ 7.8093
+
+These calculations match Spark's reported effects within rounding precision. In this test sample, selection for forest and shrub cover increased with distance from settlements. However, the small sample limits the reliability of this pattern.
+
 ### Q3. Do lions choose locations closer to water sources during the dry season?
+
+The sample contains three wet-season movements and five dry-season movements. We used conditional logistic regression to compare selection based on distance to water between the two seasons.
+
+| Condition | Distance effect (per km) | 95% Confidence interval |
+| --- | ---: | ---: |
+| Wet season | 0.4775 | [-0.3479, 1.3028] |
+| Dry season | -0.9647 | [-2.4159, 0.4865] |
+| Dry minus wet | -1.4422 | [-3.4586, 0.5742] |
+
+We checked the difference between seasons by subtracting the wet-season effect from the dry-season effect:
+
+-0.9647 - 0.4775 = -1.4422
+
+This matches Spark's reported difference. The negative dry-season coefficient indicates selection for locations closer to water in the test sample. However, all three confidence intervals include zero, so the sample does not provide sufficient evidence of a difference between seasons.
 
 ### Q4. Do male and female lions differ in their use of rugged terrain?
 
